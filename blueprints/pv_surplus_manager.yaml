@@ -691,6 +691,85 @@ blueprint:
               mode: slider
 
 # ═══════════════════════════════════════════════════════════════════
+# VARIABLEN
+# Blueprint-Inputs sind nur über !input verfügbar, nicht automatisch
+# als Jinja-Template-Variablen. Deshalb hier für alle in Templates
+# verwendeten Inputs explizit als Variablen bereitstellen.
+# ═══════════════════════════════════════════════════════════════════
+variables:
+  # Sensoren
+  pv_power_sensor: !input pv_power_sensor
+  grid_power_sensor: !input grid_power_sensor
+  battery_soc_sensor: !input battery_soc_sensor
+
+  # Forecast & Batterie
+  pv_forecast_today: !input pv_forecast_today
+  pv_forecast_remaining: !input pv_forecast_remaining
+  battery_capacity_kwh: !input battery_capacity_kwh
+  battery_target_soc: !input battery_target_soc
+  battery_reserve_emergency: !input battery_reserve_emergency
+  battery_prio_morning_hour: !input battery_prio_morning_hour
+  battery_prio_morning_soc: !input battery_prio_morning_soc
+  battery_prio_noon_hour: !input battery_prio_noon_hour
+  battery_prio_noon_soc: !input battery_prio_noon_soc
+  battery_prio_afternoon_hour: !input battery_prio_afternoon_hour
+  battery_prio_afternoon_soc: !input battery_prio_afternoon_soc
+
+  # Prioritätssteuerung & Timing
+  priority_input_select: !input priority_input_select
+  auto_rotate_priority: !input auto_rotate_priority
+  surplus_hysteresis_on: !input surplus_hysteresis_on
+  surplus_hysteresis_off: !input surplus_hysteresis_off
+  check_interval: !input check_interval
+
+  # Verbraucher 1
+  consumer1_switch: !input consumer1_switch
+  consumer1_power: !input consumer1_power
+  consumer1_min_soc_morning: !input consumer1_min_soc_morning
+  consumer1_min_soc_noon: !input consumer1_min_soc_noon
+  consumer1_min_soc_afternoon: !input consumer1_min_soc_afternoon
+
+  # Verbraucher 2
+  consumer2_enabled: !input consumer2_enabled
+  consumer2_switch: !input consumer2_switch
+  consumer2_power: !input consumer2_power
+  consumer2_min_soc_morning: !input consumer2_min_soc_morning
+  consumer2_min_soc_noon: !input consumer2_min_soc_noon
+  consumer2_min_soc_afternoon: !input consumer2_min_soc_afternoon
+
+  # Verbraucher 3
+  consumer3_enabled: !input consumer3_enabled
+  consumer3_switch: !input consumer3_switch
+  consumer3_power: !input consumer3_power
+  consumer3_min_soc_morning: !input consumer3_min_soc_morning
+  consumer3_min_soc_noon: !input consumer3_min_soc_noon
+  consumer3_min_soc_afternoon: !input consumer3_min_soc_afternoon
+
+  # Verbraucher 4
+  consumer4_enabled: !input consumer4_enabled
+  consumer4_switch: !input consumer4_switch
+  consumer4_power: !input consumer4_power
+  consumer4_min_soc_morning: !input consumer4_min_soc_morning
+  consumer4_min_soc_noon: !input consumer4_min_soc_noon
+  consumer4_min_soc_afternoon: !input consumer4_min_soc_afternoon
+
+  # Verbraucher 5
+  consumer5_enabled: !input consumer5_enabled
+  consumer5_switch: !input consumer5_switch
+  consumer5_power: !input consumer5_power
+  consumer5_min_soc_morning: !input consumer5_min_soc_morning
+  consumer5_min_soc_noon: !input consumer5_min_soc_noon
+  consumer5_min_soc_afternoon: !input consumer5_min_soc_afternoon
+
+  # Verbraucher 6
+  consumer6_enabled: !input consumer6_enabled
+  consumer6_switch: !input consumer6_switch
+  consumer6_power: !input consumer6_power
+  consumer6_min_soc_morning: !input consumer6_min_soc_morning
+  consumer6_min_soc_noon: !input consumer6_min_soc_noon
+  consumer6_min_soc_afternoon: !input consumer6_min_soc_afternoon
+
+# ═══════════════════════════════════════════════════════════════════
 # TRIGGER
 # FIX 1: time_pattern seconds darf kein "/N" aus einer Variable sein.
 #         Wir laufen jede Minute und filtern in der Bedingung nach check_interval.
@@ -757,35 +836,35 @@ action:
           then:
             - service: homeassistant.turn_off
               target:
-                entity_id: !input consumer2_switch
+                entity_id: "{{ consumer2_switch if consumer2_enabled and (consumer2_switch | string | length > 5) else 'none' }}"
         - if:
             - condition: template
               value_template: "{{ consumer3_enabled and (consumer3_switch | string | length > 5) }}"
           then:
             - service: homeassistant.turn_off
               target:
-                entity_id: !input consumer3_switch
+                entity_id: "{{ consumer3_switch if consumer3_enabled and (consumer3_switch | string | length > 5) else 'none' }}"
         - if:
             - condition: template
               value_template: "{{ consumer4_enabled and (consumer4_switch | string | length > 5) }}"
           then:
             - service: homeassistant.turn_off
               target:
-                entity_id: !input consumer4_switch
+                entity_id: "{{ consumer4_switch if consumer4_enabled and (consumer4_switch | string | length > 5) else 'none' }}"
         - if:
             - condition: template
               value_template: "{{ consumer5_enabled and (consumer5_switch | string | length > 5) }}"
           then:
             - service: homeassistant.turn_off
               target:
-                entity_id: !input consumer5_switch
+                entity_id: "{{ consumer5_switch if consumer5_enabled and (consumer5_switch | string | length > 5) else 'none' }}"
         - if:
             - condition: template
               value_template: "{{ consumer6_enabled and (consumer6_switch | string | length > 5) }}"
           then:
             - service: homeassistant.turn_off
               target:
-                entity_id: !input consumer6_switch
+                entity_id: "{{ consumer6_switch if consumer6_enabled and (consumer6_switch | string | length > 5) else 'none' }}"
         - service: persistent_notification.create
           data:
             title: "🔴 PV Manager: Batterie-Notfall!"
@@ -808,35 +887,35 @@ action:
           then:
             - service: homeassistant.turn_off
               target:
-                entity_id: !input consumer2_switch
+                entity_id: "{{ consumer2_switch if consumer2_enabled and (consumer2_switch | string | length > 5) else 'none' }}"
         - if:
             - condition: template
               value_template: "{{ consumer3_enabled and (consumer3_switch | string | length > 5) }}"
           then:
             - service: homeassistant.turn_off
               target:
-                entity_id: !input consumer3_switch
+                entity_id: "{{ consumer3_switch if consumer3_enabled and (consumer3_switch | string | length > 5) else 'none' }}"
         - if:
             - condition: template
               value_template: "{{ consumer4_enabled and (consumer4_switch | string | length > 5) }}"
           then:
             - service: homeassistant.turn_off
               target:
-                entity_id: !input consumer4_switch
+                entity_id: "{{ consumer4_switch if consumer4_enabled and (consumer4_switch | string | length > 5) else 'none' }}"
         - if:
             - condition: template
               value_template: "{{ consumer5_enabled and (consumer5_switch | string | length > 5) }}"
           then:
             - service: homeassistant.turn_off
               target:
-                entity_id: !input consumer5_switch
+                entity_id: "{{ consumer5_switch if consumer5_enabled and (consumer5_switch | string | length > 5) else 'none' }}"
         - if:
             - condition: template
               value_template: "{{ consumer6_enabled and (consumer6_switch | string | length > 5) }}"
           then:
             - service: homeassistant.turn_off
               target:
-                entity_id: !input consumer6_switch
+                entity_id: "{{ consumer6_switch if consumer6_enabled and (consumer6_switch | string | length > 5) else 'none' }}"
 
     # ── FALL 4: Hauptsteuerungslogik ────────────────────────────────
     - conditions:
@@ -1035,14 +1114,14 @@ action:
                   sequence:
                     - service: homeassistant.turn_on
                       target:
-                        entity_id: !input consumer2_switch
+                        entity_id: "{{ consumer2_switch if consumer2_enabled and (consumer2_switch | string | length > 5) else 'none' }}"
                 - conditions:
                     - condition: template
                       value_template: "{{ not c2_on and c2_is_on }}"
                   sequence:
                     - service: homeassistant.turn_off
                       target:
-                        entity_id: !input consumer2_switch
+                        entity_id: "{{ consumer2_switch if consumer2_enabled and (consumer2_switch | string | length > 5) else 'none' }}"
 
         # ── Verbraucher 3 (optional) ─────────────────────────────
         - if:
@@ -1067,14 +1146,14 @@ action:
                   sequence:
                     - service: homeassistant.turn_on
                       target:
-                        entity_id: !input consumer3_switch
+                        entity_id: "{{ consumer3_switch if consumer3_enabled and (consumer3_switch | string | length > 5) else 'none' }}"
                 - conditions:
                     - condition: template
                       value_template: "{{ not c3_on and c3_is_on }}"
                   sequence:
                     - service: homeassistant.turn_off
                       target:
-                        entity_id: !input consumer3_switch
+                        entity_id: "{{ consumer3_switch if consumer3_enabled and (consumer3_switch | string | length > 5) else 'none' }}"
 
         # ── Verbraucher 4 (optional) ─────────────────────────────
         - if:
@@ -1100,14 +1179,14 @@ action:
                   sequence:
                     - service: homeassistant.turn_on
                       target:
-                        entity_id: !input consumer4_switch
+                        entity_id: "{{ consumer4_switch if consumer4_enabled and (consumer4_switch | string | length > 5) else 'none' }}"
                 - conditions:
                     - condition: template
                       value_template: "{{ not c4_on and c4_is_on }}"
                   sequence:
                     - service: homeassistant.turn_off
                       target:
-                        entity_id: !input consumer4_switch
+                        entity_id: "{{ consumer4_switch if consumer4_enabled and (consumer4_switch | string | length > 5) else 'none' }}"
 
         # ── Verbraucher 5 (optional) ─────────────────────────────
         - if:
@@ -1134,14 +1213,14 @@ action:
                   sequence:
                     - service: homeassistant.turn_on
                       target:
-                        entity_id: !input consumer5_switch
+                        entity_id: "{{ consumer5_switch if consumer5_enabled and (consumer5_switch | string | length > 5) else 'none' }}"
                 - conditions:
                     - condition: template
                       value_template: "{{ not c5_on and c5_is_on }}"
                   sequence:
                     - service: homeassistant.turn_off
                       target:
-                        entity_id: !input consumer5_switch
+                        entity_id: "{{ consumer5_switch if consumer5_enabled and (consumer5_switch | string | length > 5) else 'none' }}"
 
         # ── Verbraucher 6 (optional) ─────────────────────────────
         - if:
@@ -1169,14 +1248,14 @@ action:
                   sequence:
                     - service: homeassistant.turn_on
                       target:
-                        entity_id: !input consumer6_switch
+                        entity_id: "{{ consumer6_switch if consumer6_enabled and (consumer6_switch | string | length > 5) else 'none' }}"
                 - conditions:
                     - condition: template
                       value_template: "{{ not c6_on and c6_is_on }}"
                   sequence:
                     - service: homeassistant.turn_off
                       target:
-                        entity_id: !input consumer6_switch
+                        entity_id: "{{ consumer6_switch if consumer6_enabled and (consumer6_switch | string | length > 5) else 'none' }}"
 
 mode: single
 max_exceeded: silent
